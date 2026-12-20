@@ -58,3 +58,6 @@ sistema-agendamento-fullstack/
    npm run dev
    ```
    Acesse `http://localhost:3000` no navegador.
+
+   > **Nota sobre o Banco de Dados:** A arquitetura oficial do projeto utiliza **PostgreSQL** via `docker-compose.yml`. Para execução local simplificada sem Docker, o `schema.prisma` está configurado com **SQLite** (`file:./dev.db`), mantendo total compatibilidade com as transações do Prisma ORM.
+
