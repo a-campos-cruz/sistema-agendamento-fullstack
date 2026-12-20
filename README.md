@@ -2,7 +2,7 @@
 
 Aplicação web Full Stack desenvolvida como Trabalho de Conclusão de Curso (TCC) na Pós-Graduação em Desenvolvimento Full Stack da **PUCRS**. O sistema centraliza o catálogo de serviços e o controle de horários, impedindo conflitos de agenda (*overbooking*) por meio de transações atômicas no banco de dados.
 ## Demonstração Online (Deploy)
-* * **Aplicação Web (Front-end - Vercel):** https://sistema-agendamento-fullstack.vercel.app
+* **Aplicação Web (Front-end - Vercel):** https://sistema-agendamento-fullstack.vercel.app
 * **API REST (Back-end - Render):** https://sistema-agendamento-fullstack.onrender.com
 
 > **Nota sobre o ambiente gratuito:** Como a API está hospedada no plano gratuito do Render, a primeira requisição após um período de inatividade pode levar cerca de 30 a 50 segundos para inicializar o servidor.
