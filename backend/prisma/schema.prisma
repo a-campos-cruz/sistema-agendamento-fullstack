@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CLIENT
+  PROFESSIONAL
+}
+
+enum AppointmentStatus {
+  CONFIRMED
+  CANCELED
+}
+
+model User {
+  id            String        @id @default(uuid())
+  name          String
+  email         String        @unique
+  password_hash String
+  role          Role          @default(CLIENT)
+  created_at    DateTime      @default(now())
+
+  services                  Service[]
+  availabilities            Availability[]
+  client_appointments       Appointment[] @relation("ClientAppointments")
+  professional_appointments Appointment[] @relation("ProfessionalAppointments")
+
+  @@map("users")
+}
+
+model Service {
+  id               String        @id @default(uuid())
+  name             String
+  description      String?
+  duration_minutes Int
+  price            Decimal       @db.Decimal(10, 2)
+  professional_id  String
+
+  professional User          @relation(fields: [professional_id], references: [id])
+  appointments Appointment[]
+
+  @@map("services")
+}
+
+model Availability {
+  id              String @id @default(uuid())
+  day_of_week     Int
+  start_time      String
+  end_time        String
+  professional_id String
+
+  professional User @relation(fields: [professional_id], references: [id])
+
+  @@map("availabilities")
+}
+
+model Appointment {
+  id              String            @id @default(uuid())
+  start_datetime  DateTime
+  end_datetime    DateTime
+  status          AppointmentStatus @default(CONFIRMED)
+  client_id       String
+  professional_id String
+  service_id      String
+  created_at      DateTime          @default(now())
+
+  client       User    @relation("ClientAppointments", fields: [client_id], references: [id])
+  professional User    @relation("ProfessionalAppointments", fields: [professional_id], references: [id])
+  service      Service @relation(fields: [service_id], references: [id])
+
+  @@map("appointments")
+}
