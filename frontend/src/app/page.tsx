@@ -1,92 +1,109 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { apiFetch } from '../../lib/api';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { apiFetch } from '../lib/api';
 
-export default function PainelProfissional() {
-  const [appointments, setAppointments] = useState<any[]>([]);
+export default function AuthPage() {
+  const router = useRouter();
+  const [isRegister, setIsRegister] = useState(false);
   const [name, setName] = useState('');
-  const [durationMinutes, setDurationMinutes] = useState(30);
-  const [price, setPrice] = useState(50);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [role, setRole] = useState<'CLIENT' | 'PROFESSIONAL'>('CLIENT');
+  const [error, setError] = useState('');
 
-  async function loadAppointments() {
-    const data = await apiFetch('/appointments');
-    setAppointments(data);
-  }
-
-  useEffect(() => {
-    loadAppointments();
-  }, []);
-
-  async function handleCreateService(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    await apiFetch('/services', {
-      method: 'POST',
-      body: JSON.stringify({ name, durationMinutes: Number(durationMinutes), price: Number(price) }),
-    });
-    alert('Serviço cadastrado!');
-    setName('');
+    setError('');
+    try {
+      if (isRegister) {
+        await apiFetch('/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ name, email, password, role }),
+        });
+        alert('Cadastro realizado! Agora faça login.');
+        setIsRegister(false);
+        return;
+      }
+
+      const data = await apiFetch('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      });
+
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+
+      router.push(data.user.role === 'PROFESSIONAL' ? '/painel' : '/agendar');
+    } catch (err: any) {
+      setError(err.message);
+    }
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-8">
-      <header className="flex justify-between items-center border-b pb-4">
-        <h1 className="text-2xl font-bold">Painel do Profissional</h1>
-        <a href="/" onClick={() => localStorage.clear()} className="text-sm text-red-600">Sair</a>
-      </header>
+    <main className="flex items-center justify-center min-h-screen p-4">
+      <div className="bg-white p-8 rounded-xl shadow-md w-full max-w-md border border-slate-200">
+        <h1 className="text-2xl font-bold text-center mb-2">AgendaFácil</h1>
+        <p className="text-sm text-slate-500 text-center mb-6">
+          {isRegister ? 'Crie sua conta para começar' : 'Acesse sua conta'}
+        </p>
 
-      <section className="bg-white p-6 rounded-xl shadow-sm border">
-        <h2 className="font-semibold text-lg mb-4">Cadastrar Novo Serviço</h2>
-        <form onSubmit={handleCreateService} className="grid grid-cols-1 md:grid-cols-4 gap-3">
+        {error && <div className="bg-red-100 text-red-700 p-3 rounded mb-4 text-sm">{error}</div>}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {isRegister && (
+            <>
+              <input
+                type="text"
+                placeholder="Nome completo"
+                className="w-full border p-2.5 rounded-lg"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+              <select
+                className="w-full border p-2.5 rounded-lg bg-white"
+                value={role}
+                onChange={(e) => setRole(e.target.value as 'CLIENT' | 'PROFESSIONAL')}
+              >
+                <option value="CLIENT">Sou Cliente (Quero agendar)</option>
+                <option value="PROFESSIONAL">Sou Profissional (Quero atender)</option>
+              </select>
+            </>
+          )}
+
           <input
-            type="text"
-            placeholder="Ex: Corte de Cabelo"
-            className="border p-2 rounded-lg"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            type="email"
+            placeholder="E-mail"
+            className="w-full border p-2.5 rounded-lg"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             required
           />
           <input
-            type="number"
-            placeholder="Duração (min)"
-            className="border p-2 rounded-lg"
-            value={durationMinutes}
-            onChange={(e) => setDurationMinutes(Number(e.target.value))}
+            type="password"
+            placeholder="Senha (mínimo 6 caracteres)"
+            className="w-full border p-2.5 rounded-lg"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             required
           />
-          <input
-            type="number"
-            placeholder="Preço (R$)"
-            className="border p-2 rounded-lg"
-            value={price}
-            onChange={(e) => setPrice(Number(e.target.value))}
-            required
-          />
-          <button className="bg-blue-600 text-white font-semibold rounded-lg py-2">
-            Salvar Serviço
+
+          <button
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition"
+          >
+            {isRegister ? 'Cadastrar' : 'Entrar'}
           </button>
         </form>
-      </section>
 
-      <section className="bg-white p-6 rounded-xl shadow-sm border space-y-3">
-        <h2 className="font-semibold text-lg">Agenda de Clientes</h2>
-        {appointments.length === 0 ? (
-          <p className="text-sm text-slate-500">Nenhum cliente agendado ainda.</p>
-        ) : (
-          appointments.map((app) => (
-            <div key={app.id} className="p-4 border rounded-lg flex justify-between items-center">
-              <div>
-                <div className="font-bold">{app.client?.name} — {app.service?.name}</div>
-                <div className="text-sm text-slate-500">
-                  Horário: {new Date(app.start_datetime).toLocaleString('pt-BR')}
-                </div>
-              </div>
-              <span className="text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800">
-                {app.status}
-              </span>
-            </div>
-          ))
-        )}
-      </section>
-    </div>
+        <button
+          onClick={() => setIsRegister(!isRegister)}
+          className="w-full text-sm text-blue-600 mt-4 hover:underline"
+        >
+          {isRegister ? 'Já tenho conta? Fazer login' : 'Não tem conta? Cadastre-se'}
+        </button>
+      </div>
+    </main>
   );
 }

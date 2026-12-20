@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -38,7 +38,7 @@ model Service {
   name             String
   description      String?
   duration_minutes Int
-  price            Decimal       @db.Decimal(10, 2)
+  price            Decimal       
   professional_id  String
 
   professional User          @relation(fields: [professional_id], references: [id])
