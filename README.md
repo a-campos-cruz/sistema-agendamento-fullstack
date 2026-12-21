@@ -46,9 +46,12 @@ sistema-agendamento-fullstack/
    ```bash
    cd backend
    npm install
-   npx prisma migrate dev
+   echo 'DATABASE_URL="file:./dev.db"' > .env
+   echo 'JWT_SECRET="chave-secreta-local"' >> .env
+   npx prisma db push
    npx tsx watch src/server.ts
    ```
+
 
 3. **Execute os testes automatizados (opcional):**
    ```bash
