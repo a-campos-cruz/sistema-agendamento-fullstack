@@ -112,21 +112,30 @@ export default function PainelProfissional() {
         ) : (
           <div className="space-y-3">
             {appointments.map((apt: any) => {
-              const rawStart = apt.startDatetime ?? apt.startTime;
-              const rawEnd = apt.endDatetime ?? apt.endTime;
-              const startDate = rawStart ? new Date(rawStart) : null;
-              const endDate = rawEnd ? new Date(rawEnd) : null;
+                            const rawStart =
+                apt.startDatetime ??
+                apt.start_datetime ??
+                apt.startTime ??
+                apt.start_time ??
+                apt.startDate ??
+                apt.date ??
+                apt.scheduledAt ??
+                Object.entries(apt).find(
+                  ([k, v]) =>
+                    typeof v === 'string' &&
+                    !k.toLowerCase().includes('created') &&
+                    !k.toLowerCase().includes('updated') &&
+                    !k.toLowerCase().includes('end') &&
+                    /^\d{4}-\d{2}-\d{2}/.test(v)
+                )?.[1];
 
-              const calculatedDuration =
-                startDate && endDate && !isNaN(startDate.getTime()) && !isNaN(endDate.getTime())
-                  ? Math.round((endDate.getTime() - startDate.getTime()) / 60000)
-                  : null;
+              const startDate = rawStart ? new Date(rawStart) : null;
 
               const duration =
                 apt.service?.durationMinutes ??
                 apt.service?.duration_minutes ??
-                apt.service?.duration ??
-                calculatedDuration;
+                apt.service?.duration;
+
 
               return (
                 <div
