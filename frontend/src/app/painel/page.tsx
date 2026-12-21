@@ -112,7 +112,22 @@ export default function PainelProfissional() {
         ) : (
           <div className="space-y-3">
             {appointments.map((apt: any) => {
-              const duration = apt.service?.durationMinutes ?? apt.service?.duration;
+              const rawStart = apt.startDatetime ?? apt.startTime;
+              const rawEnd = apt.endDatetime ?? apt.endTime;
+              const startDate = rawStart ? new Date(rawStart) : null;
+              const endDate = rawEnd ? new Date(rawEnd) : null;
+
+              const calculatedDuration =
+                startDate && endDate && !isNaN(startDate.getTime()) && !isNaN(endDate.getTime())
+                  ? Math.round((endDate.getTime() - startDate.getTime()) / 60000)
+                  : null;
+
+              const duration =
+                apt.service?.durationMinutes ??
+                apt.service?.duration_minutes ??
+                apt.service?.duration ??
+                calculatedDuration;
+
               return (
                 <div
                   key={apt.id}
@@ -123,15 +138,18 @@ export default function PainelProfissional() {
                       {apt.client?.name} — {apt.service?.name}
                     </p>
                     <p className="text-xs text-gray-500 mt-0.5">
-                      Horário: {new Date(apt.startTime).toLocaleString('pt-BR')}
+                      Horário:{' '}
+                      {startDate && !isNaN(startDate.getTime())
+                        ? startDate.toLocaleString('pt-BR')
+                        : 'Horário não informado'}
                     </p>
                     {apt.service && (
                       <div className="flex items-center gap-3 mt-1.5 text-xs">
-                        {duration && (
+                        {duration ? (
                           <span className="inline-flex items-center px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-medium">
                             Duração: {duration} min
                           </span>
-                        )}
+                        ) : null}
                         {apt.service.price !== undefined && (
                           <span className="inline-flex items-center px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">
                             Valor:{' '}
